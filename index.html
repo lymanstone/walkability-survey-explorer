@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walkability survey explorer</title>
+<meta name="claude:search" content="An interactive explorer of open-ended survey answers about what makes a place walkable. Readers split word clouds, theme counts and a feature checklist by location, age, family size and family desires, in Institute for Family Studies colors, with a road-and-crosswalk chart of how far people say is walkable.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#FFFCF9,#16143A);--alt:light-dark(#FFF8F3,#1A1842);--ink:light-dark(#121212,#F4F0F8);--panel:light-dark(#FFFFFF,#1E1C48);
+--line:light-dark(#E5E6EB,#2E2B5C);--muted:light-dark(#5A5A5A,#A49FBD);--soft:light-dark(#EEEDF6,#2A2860);
+--sign:light-dark(#1C1678,#8E89F0);--signink:light-dark(#FFFFFF,#121212);--acc:light-dark(#B85E14,#FFB77C);--accsoft:light-dark(#FFF1E5,#4A2E1A);
+--g0:light-dark(#1C1678,#8E89F0);--g1:light-dark(#C26A1E,#FFB77C);--g2:light-dark(#5C8324,#8DBF52);--g3:light-dark(#9B3FAE,#D58BE3);--g4:light-dark(#7773AE,#BBBAD7);
+--serif:'Playfair Display',Georgia,'Times New Roman',serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lato,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0}
+h1,h2{font-family:var(--serif)}
+h3{font-weight:900}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:10px}
+h3{font-size:19px;line-height:1.2;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{color:#fff;background:radial-gradient(1200px 600px at 85% -10%,rgba(255,183,124,.22),transparent 60%),linear-gradient(160deg,#211a8a 0%,#1C1678 45%,#140f5c 100%)}
+.brand{display:block;width:120px;height:auto;filter:brightness(0) invert(1);opacity:.95;margin:0 0 26px}
+.hero h1 em{font-style:italic;color:#FFB77C}
+.hero .lede{font-size:clamp(17px,1.6vw,20px);opacity:.92;margin-top:14px;max-width:60ch}
+.hgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);align-items:center}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin-top:26px}
+.fig b{display:block;font-family:var(--serif);font-size:clamp(32px,3.8vw,44px);font-weight:800;line-height:1;color:#FFB77C}
+.fig span{font-size:14px;opacity:.88;display:block;margin-top:4px;line-height:1.3}
+.road{width:100%;display:block}
+.cap{font-size:13px;opacity:.85;margin-top:6px}
+nav.links{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.links .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px max(5vw,16px)}
+nav.links a{flex:none;text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:6px;color:var(--muted)}
+nav.links a:hover,nav.links a:focus-visible{background:var(--soft);color:var(--ink)}
+@media(max-width:900px){nav.links{position:static}}
+section.band:nth-of-type(even){background:var(--alt)}
+.intro{color:var(--muted);margin-bottom:18px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin:6px 0 18px}
+.ctrl label{display:flex;flex-direction:column;font-size:13px;font-weight:600;color:var(--muted);gap:4px}
+.ctrl label.chk{flex-direction:row;align-items:center;gap:8px;font-size:15px;color:var(--ink);min-height:44px}
+select,input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);max-width:100%}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--sign)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.on{background:var(--sign);color:var(--signink);border-color:var(--sign)}
+.seg{display:inline-flex;gap:0}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:0 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+/* dot plot */
+.dp{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 16px;align-items:center}
+.dp .lab{font-size:14px;line-height:1.25;padding:7px 0;border-top:1px solid var(--line)}
+.dp .lab small{color:var(--muted);display:block;font-size:13px}
+.dp .lab.sig{font-weight:700}
+.dp .lab.sig::after{content:" ◆";color:var(--acc);font-size:11px}
+.dp .trk{position:relative;height:100%;min-height:34px;border-top:1px solid var(--line)}
+.dp .trk::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--line)}
+.dp .rng{position:absolute;top:50%;height:4px;margin-top:-2px;background:var(--soft);border-radius:2px}
+.dp .ci{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--muted);opacity:.6}
+.dp .dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--panel)}
+.dp .bar{position:absolute;top:50%;height:16px;margin-top:-8px;left:0;background:var(--sign);border-radius:0 3px 3px 0;opacity:.85}
+.dp .val{position:absolute;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;padding-left:6px;white-space:nowrap}
+.dp .ax{position:relative;height:22px;font-size:12px;color:var(--muted)}
+.dp .ax span{position:absolute;transform:translateX(-50%)}.dp .ax span:first-child{transform:none}.dp .ax span:last-child{transform:translateX(-100%)}
+.dp .grp{grid-column:1/-1;font-weight:800;font-size:13px;color:var(--muted);padding:14px 0 4px}
+@media(max-width:560px){.dp{grid-template-columns:minmax(0,1fr)}.dp .lab{border-top:1px solid var(--line);padding-bottom:0}.dp .trk{border-top:0;min-height:30px}.dp .axl{display:none}}
+/* cloud */
+.cloud{width:100%;display:block;height:300px}
+.ch{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ch .n{color:var(--muted);font-size:14px}
+.dist{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.5}
+.dist b{color:var(--acc);font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-bottom:12px}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+/* stacked frame bars */
+.sb{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.sb .tr{display:flex;height:28px;border-radius:4px;overflow:hidden}
+.sb .tr div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden}
+@media(max-width:560px){.sb{grid-template-columns:minmax(0,1fr)}}
+/* diverging */
+.dv{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) 7.5em;gap:0 12px;align-items:center;font-size:14px}
+.dv>div{padding:6px 0;border-top:1px solid var(--line)}
+.dv .t{position:relative;height:100%;min-height:30px}
+.dv .t::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--muted)}
+.dv .t i{position:absolute;top:50%;height:14px;margin-top:-7px}
+.dv .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.dv .sig{font-weight:700}
+@media(max-width:560px){.dv{grid-template-columns:minmax(0,1fr) 6.5em}.dv .t{grid-column:1/-1;order:3;border-top:0}}
+/* patterns */
+.pc h3{font-size:18px}
+.mb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 10px;align-items:center;font-size:14px;margin-top:10px}
+.mb .b{height:20px;background:var(--soft);border-radius:3px;position:relative}
+.mb .b i{position:absolute;left:0;top:0;bottom:0;background:var(--sign);border-radius:3px}
+.mb .b i.a{background:var(--acc)}
+.mb .b em{position:absolute;left:6px;top:0;font-style:normal;font-size:12.5px;font-weight:700;line-height:20px;color:#fff;mix-blend-mode:normal;text-shadow:0 0 3px rgba(0,0,0,.45)}
+.pc .note{font-size:13px;color:var(--muted);margin-top:10px}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:300px;opacity:0;transition:opacity .1s}
+@media(prefers-reduced-motion:reduce){#tip{transition:none}}
+.method{font-size:15px;color:var(--muted)}
+.method li{margin-bottom:6px;max-width:80ch}
+.loading{padding:24px 0;color:var(--muted)}
+.more{margin-top:14px}
+.empty{color:var(--muted);font-style:italic;padding:12px 0}
+</style>
+</head>
+<body>
+<header class="band hero">
+ <div class="wrap hgrid">
+  <div>
+   <img class="brand" src="ifs-wordmark.png" alt="Institute for Family Studies" width="120" height="72">
+   <h1>Walkable means somewhere to walk <em>to</em></h1>
+   <p class="lede" id="lede">Asked to define walkability in their own words, almost everyone named destinations within reach: groceries, restaurants, school, church, the park. About half also described what the walk itself is like. Very few talked only about sidewalks or scenery.</p>
+   <div class="figs" id="figs"></div>
+  </div>
+  <div>
+   <svg class="road" id="road" role="img" aria-label="How far respondents say a walkable trip can be, in minutes"></svg>
+   <div class="cap" id="roadcap">Each dot is one respondent who gave a distance or time limit for “walkable.” Miles are converted at 20 minutes a mile.</div>
+  </div>
+ </div>
+</header>
+<nav class="links" aria-label="Sections"><div class="wrap">
+ <a href="#defs">Definitions</a><a href="#clouds">Word clouds</a><a href="#check">Checklist</a><a href="#cross">Words vs. checklist</a><a href="#far">Distance &amp; destinations</a><a href="#patterns">Patterns</a><a href="#method">Method</a>
+</div></nav>
+
+<main>
+<section class="band" id="defs"><div class="wrap">
+ <h2>Most definitions pair “close enough” with “safe and pleasant to get there”</h2>
+ <p class="intro">Each written answer is tagged with the themes it mentions (keyword rules; see Method). <b>Destinations</b> = mentions nearby places, daily needs, not needing a car, or names a destination. <b>The walk</b> = mentions sidewalks, traffic, crime or disorder, pleasantness, or weather.</p>
+ <div class="ctrl"><label>Split by<select id="defSplit"></select></label></div>
+ <div class="grid2">
+  <div class="card"><h3>Is walkability about where you can go, or how the walk feels?</h3><div class="key" id="frameKey"></div><div class="sb" id="frame"></div></div>
+  <div class="card"><h3>Share of answers mentioning each theme</h3><div class="legend" id="themeLeg"></div><div class="dp" id="themes"></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="clouds"><div class="wrap">
+ <h2>Word clouds, split by who is talking</h2>
+ <p class="intro">Word size is the share of respondents in the group who used the word. <span style="color:var(--acc);font-weight:700">Orange</span> words are used notably more by this group than by everyone else (z &gt; 1.96); grey words notably less.</p>
+ <div class="ctrl">
+  <label>Split by<select id="cSplit"></select></label>
+  <label>Words per cloud<select id="cN"><option>40</option><option selected>60</option><option>90</option></select></label>
+  <label class="chk"><input type="checkbox" id="cHide" checked> Hide “walk”, “walkable”, “walking”</label>
+ </div>
+ <div class="grid2" id="cloudGrid"></div>
+</div></section>
+
+<section class="band" id="check"><div class="wrap">
+ <h2>Sidewalks and shops are near-universal; social mix and parking barely register</h2>
+ <p class="intro">Respondents checked which features make a place walkable. Each person saw a randomized list, so every feature was rated by about a third of the sample (n shown on hover). Rows marked ◆ differ across groups at p &lt; .05 (chi-square); with 34 features × many splits, expect a few such flags by chance.</p>
+ <div class="ctrl">
+  <label>Split by<select id="fSplit"></select></label>
+  <label>Sort<select id="fSort"><option value="all">Overall share</option><option value="gap">Biggest gap between groups</option><option value="sig">Significant differences first</option></select></label>
+ </div>
+ <div class="legend" id="fLeg"></div>
+ <div class="dp" id="feats"></div>
+</div></section>
+
+<section class="band" id="cross"><div class="wrap">
+ <h2>Do the words match the checkboxes?</h2>
+ <p class="intro">Compare what people wrote with what they checked. Pick a feature to see how those who counted it as walkable described walkability differently from those who didn't, or pick a theme to see which features its writers were more likely to check.</p>
+ <div class="ctrl">
+  <div class="seg" role="group" aria-label="Start from"><button id="xmF" class="on" type="button">Start from a feature</button><button id="xmT" type="button">Start from a theme</button></div>
+  <label id="xFeatL">Feature<select id="xFeat"></select></label>
+  <label id="xThL" hidden>Theme<select id="xTh"></select></label>
+ </div>
+ <div id="xOut"></div>
+</div></section>
+
+<section class="band" id="far"><div class="wrap">
+ <h2>“Walkable” tops out around 15–20 minutes, and the grocery store leads the list</h2>
+ <p class="intro">About three in ten answers gave a time or distance. The destinations people named, unprompted, show what walkability is <i>for</i>.</p>
+ <div class="ctrl"><label>Split by<select id="dSplit"></select></label></div>
+ <div class="grid2">
+  <div class="card"><h3>Stated limit, by group</h3><div id="distRows"></div></div>
+  <div class="card"><h3>Destinations named in the answer</h3><div class="legend" id="destLeg"></div><div class="dp" id="dests"></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="patterns"><div class="wrap">
+ <h2>Patterns worth a closer look</h2>
+ <p class="intro">Computed live from the responses. Group sizes are small, so treat these as leads, not conclusions.</p>
+ <div class="grid3" id="pcards"></div>
+</div></section>
+
+<section class="band" id="method"><div class="wrap method">
+ <h2 style="color:var(--ink)">Method and caveats</h2>
+ <ul id="methodList">
+  <li>Source: the survey's CSV export (667 records: 374 complete, 293 partial) plus its SPSS export, which records which randomized feature list each complete respondent saw. Partial respondents contribute only their written answer (24 wrote one) and appear only in “Everyone” views.</li>
+  <li>This is an opt-in sample, mostly arriving from X/Twitter links. It skews married (78% of completes) and pronatalist (median ideal family size 3–4 children), so it describes what walkability means to this audience, not to Americans at large.</li>
+  <li>Feature lists: version A (14 items: businesses, transit, lighting, safety, social mix, cars), B (10 items: parks, trees, sidewalks, blocks, parking), C (11 items: density, apartments, crosswalks, speed limits, mixed use, no cars). “No cars around” appeared in A and C. Shares use only respondents who saw the item; item membership is inferred from the export, where every item a version showed was checked by someone.</li>
+  <li>Themes and destinations are tagged by keyword rules written after reading all 398 answers and spot-checked by hand; they will miss some phrasings and catch a few false hits. Theme definitions are listed with each theme on hover.</li>
+  <li>Word clouds count each word once per person, after merging plurals and common phrases (“grocery store” → grocery, “public transportation” → public transit) and dropping stop words. Distinctiveness compares the group's share using a word with everyone else's (two-proportion z).</li>
+  <li>Distances: minutes as stated (ranges take the upper end); miles converted at 20 minutes a mile; where an answer gives several limits, the largest is used.</li>
+ </ul>
+</div></section>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=x=>x==null||isNaN(x)?'–':Math.round(x*100)+'%';
+const GC=['var(--g0)','var(--g1)','var(--g2)','var(--g3)','var(--g4)'];
+const tip=$('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;moveTip(e)}
+function moveTip(e){const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px'}
+function hideTip(){tip.style.opacity=0}
+function bindTips(root){root.querySelectorAll('[data-tip]').forEach(el=>{el.addEventListener('pointerenter',e=>showTip(e,el.dataset.tip));el.addEventListener('pointermove',moveTip);el.addEventListener('pointerleave',hideTip)})}
+
+/* ---------- stats ---------- */
+function lgamma(z){const g=7,c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];if(z<0.5)return Math.log(Math.PI/Math.sin(Math.PI*z))-lgamma(1-z);z-=1;let x=c[0];for(let i=1;i<g+2;i++)x+=c[i]/(z+i);const t=z+g+0.5;return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x)}
+function gammaQ(a,x){if(x<=0)return 1;if(x<a+1){let s=1/a,t=s;for(let n=1;n<300;n++){t*=x/(a+n);s+=t;if(Math.abs(t)<Math.abs(s)*1e-12)break}return 1-s*Math.exp(-x+a*Math.log(x)-lgamma(a))}let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<300;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-12)break}return Math.exp(-x+a*Math.log(x)-lgamma(a))*h}
+/* rows: [{k,n}] -> p for k×2 chi-square */
+function chiP(rows){rows=rows.filter(r=>r.n>0);if(rows.length<2)return 1;const N=rows.reduce((s,r)=>s+r.n,0),K=rows.reduce((s,r)=>s+r.k,0);if(K===0||K===N)return 1;let x=0;for(const r of rows){const e1=r.n*K/N,e0=r.n*(N-K)/N;x+=(r.k-e1)**2/e1+((r.n-r.k)-e0)**2/e0}return gammaQ((rows.length-1)/2,x/2)}
+function wilson(k,n){if(!n)return[0,0];const z=1.96,p=k/n,d=1+z*z/n,c=p+z*z/(2*n),m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));return[(c-m)/d,(c+m)/d]}
+function zdiff(k1,n1,k2,n2){if(!n1||!n2)return 0;const p=(k1+k2)/(n1+n2);if(p===0||p===1)return 0;return(k1/n1-k2/n2)/Math.sqrt(p*(1-p)*(1/n1+1/n2))}
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+
+/* ---------- groupings ---------- */
+const SPLITS=[
+ {k:'all',label:'Everyone'},
+ {k:'loc',label:'Urban / suburban / rural',vals:[['Urban','Urban'],['Suburban','Suburban'],['Rural','Rural']]},
+ {k:'kids',label:'Children now',vals:[['0','No children'],['1–2','1–2 children'],['3+','3+ children']]},
+ {k:'ideal',label:'Ideal number of children',vals:[['0–2','Ideal 0–2'],['3','Ideal 3'],['4','Ideal 4'],['5+','Ideal 5+']]},
+ {k:'gap',label:'Family desires vs. now',vals:[['Wants more kids than they have','Wants more kids'],['At or above ideal family size','At or above ideal']]},
+ {k:'stage',label:'Family stage',vals:[['Unmarried, no kids','Unmarried, no kids'],['Married, no kids','Married, no kids'],['Parent','Parent']]},
+ {k:'age',label:'Age',vals:[['Under 30','Under 30'],['30–39','30–39'],['40–49','40–49'],['50+','50+']]},
+ {k:'married',label:'Married',vals:[['Yes','Married'],['No','Not married']]},
+ {k:'now',label:'Lives somewhere walkable now',vals:[['Yes','Walkable now'],['No','Not walkable now']]},
+ {k:'grew',label:'Grew up somewhere walkable',vals:[['Yes','Grew up walkable'],['No','Grew up not walkable']]},
+ {k:'traj',label:'Walkability then → now',vals:[['Walkable then & now','Walkable then & now'],['Moved into walkability','Moved into walkability'],['Moved out of walkability','Moved out of walkability'],['Never walkable','Never walkable']]},
+ {k:'home',label:'Ideal home size',vals:[['Under 1,500 sq ft','Under 1,500 sq ft'],['1,500–2,500 sq ft','1,500–2,500 sq ft'],['2,500+ sq ft','2,500+ sq ft']]},
+ {k:'beds',label:'Ideal bedrooms/offices',vals:[['1–3 rooms','1–3 rooms'],['4 rooms','4 rooms'],['5+ rooms','5+ rooms']]},
+];
+const SP=Object.fromEntries(SPLITS.map(s=>[s.k,s]));
+/* returns [{key,label,color,recs}] */
+function groups(recs,k){
+ if(k==='all')return[{key:'all',label:'Everyone',color:'var(--g0)',recs}];
+ const s=SP[k];return s.vals.map(([v,l],i)=>({key:v,label:l,color:GC[i],recs:recs.filter(r=>r.d&&r.d[k]===v)}));
+}
+function fillSplit(sel,def){sel.innerHTML=SPLITS.map(s=>`<option value="${s.k}"${s.k===def?' selected':''}>${esc(s.label)}</option>`).join('')}
+function legend(el,gs){el.innerHTML=gs.length<2?'':gs.map(g=>`<span><i style="background:${g.color}"></i>${esc(g.label)} <span style="color:var(--muted)">(${g.recs.length})</span></span>`).join('')}
+
+/* ---------- dot plot ----------
+ items: [{label, sub?, group?, tip?, val:(rec)=>1|0|null}] */
+function dotPlot(el,items,gs,opt={}){
+ const max=opt.max||1;
+ const rows=items.map(it=>{
+  const st=gs.map(g=>{let k=0,n=0;for(const r of g.recs){const v=it.val(r);if(v==null)continue;n++;k+=v}return{k,n,p:n?k/n:null,g}});
+  const ps=st.filter(s=>s.n>0).map(s=>s.p);
+  const p=gs.length>1?chiP(st):1;
+  let all=0,alln=0;st.forEach(s=>{all+=s.k;alln+=s.n});
+  return{it,st,p,gap:ps.length?Math.max(...ps)-Math.min(...ps):0,all:alln?all/alln:0}
+ });
+ if(opt.sort==='gap')rows.sort((a,b)=>b.gap-a.gap);
+ else if(opt.sort==='sig')rows.sort((a,b)=>(a.p<.05)===(b.p<.05)?b.all-a.all:(a.p<.05?-1:1));
+ else if(opt.sort!=='none')rows.sort((a,b)=>b.all-a.all);
+ const X=v=>(Math.min(v,max)/max*100).toFixed(2)+'%';
+ const ticks=[0,.25,.5,.75,1].map(t=>t*max);
+ let h=`<div class="axl"></div><div class="ax">${ticks.map(t=>`<span style="left:${X(t)}">${pct(t)}</span>`).join('')}</div>`;
+ let lastG=null;
+ for(const r of rows){
+  if(r.it.group&&r.it.group!==lastG&&opt.sort==='none'){h+=`<div class="grp">${esc(r.it.group)}</div>`;lastG=r.it.group}
+  const sig=gs.length>1&&r.p<.05;
+  const tt=`<b>${esc(r.it.label)}</b>${r.it.tip?'<br>'+esc(r.it.tip):''}<br>`+r.st.map(s=>`${esc(s.g.label)}: ${pct(s.p)} <span style="opacity:.7">(${s.k} of ${s.n})</span>`).join('<br>')+(gs.length>1?`<br><span style="opacity:.7">chi-square p = ${r.p<.001?'<.001':r.p.toFixed(3)}</span>`:'');
+  let tr='';
+  if(gs.length===1){const s=r.st[0],[lo,hi]=wilson(s.k,s.n);tr=`<div class="bar" style="width:${X(s.p||0)}"></div><div class="ci" style="left:${X(lo)};width:calc(${X(hi)} - ${X(lo)})"></div><div class="val" style="left:${X(Math.max(s.p||0,hi))}">${pct(s.p)}</div>`}
+  else{const ps=r.st.filter(s=>s.n).map(s=>s.p);if(ps.length){const lo=Math.min(...ps),hi=Math.max(...ps);tr=`<div class="rng" style="left:${X(lo)};width:calc(${X(hi)} - ${X(lo)})"></div>`}
+   tr+=r.st.filter(s=>s.n).map(s=>`<div class="dot" style="left:${X(s.p)};background:${s.g.color}"></div>`).join('')}
+  const nn=r.st.reduce((a,s)=>a+s.n,0);
+  h+=`<div class="lab${sig?' sig':''}" data-tip="${esc(tt)}">${esc(r.it.label)}${opt.showN?`<small>n = ${nn}</small>`:''}</div><div class="trk" data-tip="${esc(tt)}">${tr}</div>`;
+ }
+ el.innerHTML=h;bindTips(el);
+}
+
+/* ---------- word cloud ---------- */
+const CORE=new Set(['walk','walkable','walking','walkability']);
+const meas=document.createElement('canvas').getContext('2d');
+function wordStats(recs,others,hide){
+ const df=new Map(),od=new Map();
+ for(const r of recs)for(const w of new Set(r.tok))df.set(w,(df.get(w)||0)+1);
+ for(const r of others)for(const w of new Set(r.tok))od.set(w,(od.get(w)||0)+1);
+ const n=recs.length,m=others.length;
+ return[...df].filter(([w,c])=>c>=2&&!(hide&&CORE.has(w))).map(([w,c])=>{const o=od.get(w)||0;return{w,c,o,p:c/n,q:m?o/m:null,z:m?zdiff(c,n,o,m):0}}).sort((a,b)=>b.c-a.c);
+}
+function drawCloud(svg,words,onPick){
+ const W=svg.clientWidth||400,H=svg.clientHeight||300;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ if(!words.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--muted)" font-size="14">Too few answers for a cloud</text>`;return}
+ const maxp=words[0].p,minp=words[words.length-1].p;
+ const big=Math.min(46,W/7),small=12;
+ const placed=[];let out='';
+ const hit=(a)=>placed.some(b=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y);
+ for(const wd of words){
+  const t=maxp===minp?1:Math.sqrt((wd.p-minp)/(maxp-minp));
+  const fs=Math.round(small+(big-small)*t),fw=t>.5?900:700;
+  meas.font=`${fw} ${fs}px Lato, sans-serif`;
+  const w=meas.measureText(wd.w).width+4,h=fs*0.95;
+  let ok=null;
+  for(let i=0;i<2600;i++){const a=i*0.13,rad=1.6*a;const x=W/2+rad*Math.cos(a)*(W/H)-w/2,y=H/2+rad*Math.sin(a)-h/2;
+   const box={x,y,w,h};if(x<2||y<2||x+w>W-2||y+h>H-2)continue;if(!hit(box)){ok=box;break}}
+  if(!ok)continue;placed.push(ok);
+  const col=wd.z>1.96&&wd.c>=4?'var(--acc)':wd.z<-1.96?'var(--muted)':'var(--ink)';
+  const op=wd.z<-1.96?.55:1;
+  const tt=wd.q==null?`<b>${esc(wd.w)}</b><br>used by ${pct(wd.p)} (${wd.c} people)`:`<b>${esc(wd.w)}</b><br>used by ${pct(wd.p)} of this group (${wd.c})<br>vs ${pct(wd.q)} of everyone else (${wd.o})`;
+  out+=`<text x="${(ok.x+2).toFixed(1)}" y="${(ok.y+h*0.8).toFixed(1)}" font-size="${fs}" font-weight="${fw}" fill="${col}" fill-opacity="${op}" data-w="${esc(wd.w)}" data-tip="${esc(tt)}">${esc(wd.w)}</text>`;
+ }
+ svg.innerHTML=out;bindTips(svg);
+}
+function cloudCard(title,recs,others,N,hide,pick){
+ const ws=wordStats(recs,others,hide);
+ const top=ws.slice(0,N);
+ const dist=others.length?ws.filter(x=>x.z>1.96&&x.c>=5&&x.p-x.q>=.05).sort((a,b)=>b.z-a.z).slice(0,6):[];
+ const div=document.createElement('div');div.className='card';
+ div.innerHTML=`<div class="ch"><h3>${esc(title)}</h3><span class="n">${recs.length} answers</span></div><svg class="cloud" role="img" aria-label="${esc('Word cloud: '+title)}"></svg>`+(others.length?`<div class="dist">${dist.length?'Most distinctive: '+dist.map(x=>`<b>${esc(x.w)}</b> ${pct(x.p)} vs ${pct(x.q)}`).join(' · '):'No words stand out from the other groups at this sample size.'}</div>`:'');
+ return{div,draw:()=>drawCloud(div.querySelector('svg'),top,pick)};
+}
+
+/* ---------- main ---------- */
+let D,REC,TXT,COMP,TH,FEAT;
+const validTxt=r=>r.ok===1;
+const destOf=r=>r.de||[];
+const isDest=r=>['proximity','carfree','daily'].some(k=>r.th.includes(k))||destOf(r).length>0;
+const isRoute=r=>['infra','traffic','crime','pleasant','weather'].some(k=>r.th.includes(k));
+const frameOf=r=>isDest(r)&&isRoute(r)?'Both':isDest(r)?'Destinations only':isRoute(r)?'The walk only':'Neither';
+const FRAMES=[['Both','var(--sign)'],['Destinations only','var(--g2)'],['The walk only','var(--acc)'],['Neither','var(--muted)']];
+const THEME_ORDER=['proximity','daily','carfree','recreation','infra','safety','traffic','crime','pleasant','weather','kids','kidindep','access','social','transit','bike','density'];
+const shortF={"Accessibility, like wheelchair- and stroller-graded curbs and sidewalks":"Accessibility (wheelchair/stroller curbs)","Buildings with shops on the ground floor and apartments above them":"Shops below, apartments above","Many nearby government services like libraries and post office":"Nearby government services (library, post office)","Many bus stops for bus routes going many places":"Many bus stops and routes"};
+const fLabel=i=>shortF[FEAT[i]]||FEAT[i];
+const verOf=i=>Object.entries(D.shown).filter(([v,a])=>a.includes(i)).map(([v])=>v).join(' & ');
+
+function hero(){
+ const tx=TXT;const fr=tx.map(frameOf);
+ const dest=tx.filter(isDest).length/tx.length,both=fr.filter(f=>f==='Both').length/tx.length,ro=fr.filter(f=>f==='The walk only').length/tx.length;
+ const ds=tx.filter(r=>r.dist!=null).map(r=>r.dist);const md=median(ds);
+ const sw=FEAT.indexOf('Sidewalks');const swr=COMP.filter(r=>r.f[sw]!=null);const swp=swr.filter(r=>r.f[sw]===1).length/swr.length;
+ $('figs').innerHTML=[[pct(dest),'of written definitions mention destinations, daily needs or going without a car'],[pct(both),'also describe the walk itself: sidewalks, traffic, safety, comfort'],[Math.round(md)+' min','median stated limit for a walkable trip ('+ds.length+' answers gave one)'],[pct(swp),'checked “sidewalks,” the most agreed-on feature of all '+FEAT.length]].map(([b,s])=>`<div class="fig"><b>${b}</b><span>${s}</span></div>`).join('');
+ $('lede').textContent=`Asked to define walkability in their own words, ${pct(dest)} of ${tx.length} respondents named destinations within reach: groceries, restaurants, school, church, the park. About half also described what the walk itself is like. Only ${pct(ro)} talked about the walk alone.`;
+ const svg=$('road');
+ const draw=()=>{
+  const W=svg.clientWidth||600,maxM=60,L=36,R=W-20;const x=m=>L+(R-L)*m/maxM;
+  const bins=new Map();tx.filter(r=>r.dist!=null).forEach(r=>{const b=Math.round(r.dist);if(!bins.has(b))bins.set(b,[]);bins.get(b).push(r)});
+  const maxc=Math.max(...[...bins.values()].map(a=>a.length));
+  const rr=Math.max(3,Math.min(7,(W-60)/150));const step=rr*2+1.5;
+  const roadY=40+maxc*step+10,H=roadY+92;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+  let o=`<rect x="0" y="${roadY}" width="${W}" height="56" fill="#2b2e33" rx="4"/><line x1="0" x2="${W}" y1="${roadY+28}" y2="${roadY+28}" stroke="#FFB77C" stroke-width="2.5" stroke-dasharray="18 12"/>`;
+  const mx=x(md);for(let i=0;i<6;i++)o+=`<rect x="${mx-14}" y="${roadY+4+i*8.5}" width="28" height="5" fill="#fff"/>`;
+  const mdr=Math.round(md);[5,10,15,20,30,40,60].forEach(m=>{const isM=m===mdr;o+=`<text x="${x(m)}" y="${roadY+74}" text-anchor="middle" font-size="${isM?15:13}" font-weight="${isM?800:400}" fill="${isM?'#FFB77C':'#fff'}" opacity="${isM?1:.9}">${m}${m===5?' min':''}</text>`});o+=`<text x="${mx+20}" y="${roadY+22}" font-size="13" font-weight="800" fill="#FFB77C">median</text>`;
+  o+=`<text x="${x(20)}" y="${roadY+90}" text-anchor="middle" font-size="12" fill="#fff" opacity=".7">1 mile</text><text x="${x(10)}" y="${roadY+90}" text-anchor="middle" font-size="12" fill="#fff" opacity=".7">½ mile</text><text x="${x(40)}" y="${roadY+90}" text-anchor="middle" font-size="12" fill="#fff" opacity=".7">2 miles</text>`;
+  for(const[b,a]of bins)a.forEach((r,i)=>{const cy=roadY-8-rr-i*step;const s=(r.distTxt||[]).join(', ');o+=`<circle cx="${x(b)}" cy="${cy}" r="${rr}" fill="${b===Math.round(md)?'#FFB77C':'#fff'}" data-tip="${esc(`Stated limit: <b>${s}</b>`)}"/>`});
+  svg.innerHTML=o;bindTips(svg);
+ };
+ draw();const roadObs=new ResizeObserver(draw);roadObs.observe(svg);
+}
+
+function defs(){
+ const k=$('defSplit').value;const gs=groups(TXT,k);
+ $('frameKey').innerHTML=FRAMES.map(([l,c])=>`<span style="--c:${c}">${l}</span>`).join('');
+ $('frame').innerHTML=gs.map(g=>{const n=g.recs.length;const c=Object.fromEntries(FRAMES.map(([l])=>[l,0]));g.recs.forEach(r=>c[frameOf(r)]++);
+  return `<div>${esc(g.label)} <span style="color:var(--muted)">(${n})</span></div><div class="tr">${FRAMES.map(([l,col])=>{const p=n?c[l]/n:0;return p?`<div style="width:${p*100}%;background:${col}" data-tip="${esc(`<b>${l}</b><br>${g.label}: ${pct(p)} (${c[l]} of ${n})`)}">${p>=.08?pct(p):''}</div>`:''}).join('')}</div>`}).join('');
+ bindTips($('frame'));
+ legend($('themeLeg'),gs);
+ const items=THEME_ORDER.map(t=>TH[t]).map(t=>({label:t.label,group:t.group,tip:t.desc,val:r=>r.th.includes(t.k)?1:0}));
+ dotPlot($('themes'),items,gs,{sort:'none',max:.8});
+}
+
+const pickWord=()=>{};
+let cloudDraws=[];
+function clouds(){
+ const k=$('cSplit').value,N=+$('cN').value,hide=$('cHide').checked;
+ const base=k==='all'?TXT:TXT.filter(r=>r.d);
+ const gs=groups(base,k);
+ const grid=$('cloudGrid');grid.innerHTML='';cloudDraws=[];
+ for(const g of gs){const others=k==='all'?[]:base.filter(r=>!g.recs.includes(r));const c=cloudCard(g.label,g.recs,others,N,hide,pickWord);grid.appendChild(c.div);cloudDraws.push(c.draw)}
+ cloudDraws.forEach(f=>f());
+}
+const cloudObs=new ResizeObserver(()=>cloudDraws.forEach(f=>f()));
+
+function feats(){
+ const k=$('fSplit').value;const gs=groups(COMP,k);legend($('fLeg'),gs);
+ const items=FEAT.map((f,i)=>({label:fLabel(i),tip:`List ${verOf(i)}`,val:r=>r.f[i]==null?null:r.f[i]}));
+ dotPlot($('feats'),items,gs,{sort:$('fSort').value,showN:true});
+}
+
+let xMode='f';
+function cross(){
+ $('xFeatL').hidden=xMode!=='f';$('xThL').hidden=xMode!=='t';
+ $('xmF').classList.toggle('on',xMode==='f');$('xmT').classList.toggle('on',xMode==='t');
+ const out=$('xOut');
+ if(xMode==='f'){
+  const i=+$('xFeat').value;const pop=COMP.filter(r=>r.f[i]!=null&&validTxt(r));
+  const yes=pop.filter(r=>r.f[i]===1),no=pop.filter(r=>r.f[i]===0);
+  const rows=THEME_ORDER.map(t=>{const a=yes.filter(r=>r.th.includes(t)).length,b=no.filter(r=>r.th.includes(t)).length;const pa=yes.length?a/yes.length:0,pb=no.length?b/no.length:0;return{t,a,b,pa,pb,d:pa-pb,p:chiP([{k:a,n:yes.length},{k:b,n:no.length}])}}).sort((x,y)=>y.d-x.d);
+  out.innerHTML=`<p><b>${esc(fLabel(i))}</b> was on ${pop.length} respondents' lists: ${yes.length} checked it, ${no.length} didn't.</p><div class="grid2" id="xc"></div><div class="card" style="margin-top:16px"><h3>Themes in their written answers: checked minus didn't check</h3><p class="intro" style="margin:0 0 8px">Bars to the right: theme more common among those who checked the feature. Bold = p &lt; .05.</p><div class="dv">${divRows(rows.map(r=>({label:TH[r.t].label,d:r.d,sig:r.p<.05,num:`${pct(r.pa)} vs ${pct(r.pb)}`,tip:`<b>${esc(TH[r.t].label)}</b><br>Checked: ${pct(r.pa)} (${r.a} of ${yes.length})<br>Didn't: ${pct(r.pb)} (${r.b} of ${no.length})`})))}</div></div>`;
+  const xc=$('xc');cloudDraws=cloudDraws.filter(f=>!f.cross);
+  [[`Checked it`,yes,no],[`Didn't check it`,no,yes]].forEach(([t,a,b])=>{const c=cloudCard(t,a,b,50,true,pickWord);xc.appendChild(c.div);c.draw.cross=1;cloudDraws.push(c.draw);c.draw()});
+ } else {
+  const t=$('xTh').value;const pop=COMP.filter(validTxt);
+  const rows=FEAT.map((f,i)=>{const sh=pop.filter(r=>r.f[i]!=null);const y=sh.filter(r=>r.th.includes(t)),n=sh.filter(r=>!r.th.includes(t));const a=y.filter(r=>r.f[i]).length,b=n.filter(r=>r.f[i]).length;const pa=y.length?a/y.length:0,pb=n.length?b/n.length:0;return{i,a,b,ny:y.length,nn:n.length,pa,pb,d:pa-pb,p:chiP([{k:a,n:y.length},{k:b,n:n.length}])}}).sort((x,y)=>y.d-x.d);
+  const ment=pop.filter(r=>r.th.includes(t)).length;
+  out.innerHTML=`<p>${ment} of ${pop.length} complete respondents mention <b>${esc(TH[t].label.toLowerCase())}</b> (${esc(TH[t].desc.toLowerCase())}).</p><div class="card"><h3>Share checking each feature: theme-mentioners minus everyone else</h3><p class="intro" style="margin:0 0 8px">Each feature was rated by one third of respondents, so these groups are small. Bold = p &lt; .05.</p><div class="dv">${divRows(rows.map(r=>({label:fLabel(r.i),d:r.d,sig:r.p<.05,num:`${pct(r.pa)} vs ${pct(r.pb)}`,tip:`<b>${esc(fLabel(r.i))}</b><br>Mention theme: ${pct(r.pa)} (${r.a} of ${r.ny})<br>Don't: ${pct(r.pb)} (${r.b} of ${r.nn})`})))}</div></div>`;
+ }
+ bindTips(out);
+}
+function divRows(rows){const m=Math.max(.2,...rows.map(r=>Math.abs(r.d)));return rows.map(r=>{const w=Math.abs(r.d)/m*50;return `<div class="${r.sig?'sig':''}" data-tip="${esc(r.tip)}">${esc(r.label)}</div><div class="t" data-tip="${esc(r.tip)}"><i style="${r.d>=0?`left:50%;width:${w}%;background:var(--sign)`:`left:${50-w}%;width:${w}%;background:var(--acc)`}"></i></div><div class="num${r.sig?' sig':''}">${r.d>=0?'+':'−'}${Math.round(Math.abs(r.d)*100)} pts<br>${r.num}</div>`}).join('')}
+
+function far(){
+ const k=$('dSplit').value;const base=k==='all'?TXT:TXT.filter(r=>r.d);const gs=groups(base,k);
+ const maxM=60;const X=m=>(m/maxM*100).toFixed(2)+'%';
+ $('distRows').innerHTML=`<div class="mb" style="grid-template-columns:minmax(0,9em) minmax(0,1fr)"><div></div><div style="position:relative;height:18px;font-size:12px;color:var(--muted)">${[0,10,20,30,40,60].map(m=>`<span style="position:absolute;left:${X(m)};transform:translateX(-50%)">${m}</span>`).join('')}</div>`+gs.map(g=>{const ds=g.recs.filter(r=>r.dist!=null).map(r=>r.dist);const md=median(ds);const le15=ds.filter(d=>d<=15).length;
+  const cnt=new Map();ds.forEach(d=>{const b=Math.round(d);cnt.set(b,(cnt.get(b)||0)+1)});const mc=Math.max(1,...cnt.values());
+  const tt=`<b>${esc(g.label)}</b><br>${ds.length} of ${g.recs.length} gave a limit<br>median ${md==null?'–':Math.round(md)+' min'}<br>${pct(ds.length?le15/ds.length:null)} said 15 min or less`;
+  return `<div data-tip="${esc(tt)}">${esc(g.label)}<br><small style="color:var(--muted)">median ${md==null?'–':Math.round(md)+' min'} · n ${ds.length}</small></div><div style="position:relative;height:40px;border-bottom:2px solid var(--line)" data-tip="${esc(tt)}">${[...cnt].map(([b,c])=>`<div style="position:absolute;bottom:0;left:${X(b)};width:10px;margin-left:-5px;height:${c/mc*100}%;background:${g.color};border-radius:2px 2px 0 0"></div>`).join('')}${md!=null?`<div style="position:absolute;top:-2px;bottom:-2px;left:${X(md)};border-left:2px dashed var(--ink)"></div>`:''}</div>`}).join('')+`</div><p class="intro" style="margin-top:10px;font-size:14px">Bars: how many people gave each limit. Dashed line: group median.</p>`;
+ bindTips($('distRows'));
+ legend($('destLeg'),gs);
+ dotPlot($('dests'),D.dests.map(n=>({label:n,val:r=>destOf(r).includes(n)?1:0})),gs,{max:.6});
+}
+
+/* ---------- patterns ---------- */
+function rate(recs,fn){let k=0,n=0;for(const r of recs){const v=fn(r);if(v==null)continue;n++;k+=v}return{k,n,p:n?k/n:0}}
+function bars(rows,acc){const m=Math.max(...rows.map(r=>r.p),.01);return `<div class="mb">${rows.map(r=>`<div>${esc(r.label)} <small style="color:var(--muted)">n ${r.n}</small></div><div class="b" data-tip="${esc(`${r.label}: ${pct(r.p)} (${r.k} of ${r.n})`)}"><i class="${acc?'a':''}" style="width:${Math.max(r.p/m*100,1)}%"></i><em>${pct(r.p)}</em></div>`).join('')}</div>`}
+function byGroup(k,fn,recs=COMP){return SP[k].vals.map(([v,l])=>({label:l,...rate(recs.filter(r=>r.d&&r.d[k]===v),fn)}))}
+function patterns(){
+ const fi=n=>FEAT.indexOf(n);const F=i=>r=>r.f[i]==null?null:r.f[i];const T=t=>r=>validTxt(r)?(r.th.includes(t)?1:0):null;
+ const cards=[];
+ {const rows=byGroup('loc',F(fi('High local population density')));cards.push({h:`Density is where urban and suburban respondents part ways: ${pct(rows[0].p)} vs ${pct(rows[1].p)} call it walkable`,b:bars(rows),n:'Share checking “High local population density.” Rural group is tiny.'})}
+ {const rows=byGroup('ideal',F(fi('Many bus stops for bus routes going many places')));const t=byGroup('ideal',T('transit'));cards.push({h:`The bigger the ideal family, the less transit counts`,b:bars(rows)+`<p class="note" style="margin-top:14px">Mentioning transit in their own words:</p>`+bars(t,1),n:'Top: share checking “Many bus stops.” Bottom: share whose written answer mentions transit.'})}
+ {const rows=byGroup('home',F(fi('Apartment buildings')));cards.push({h:`People who want a big house rarely count apartments as walkable: ${pct(rows[2].p)} vs ${pct(rows[0].p)} among small-home seekers`,b:bars(rows),n:'Share checking “Apartment buildings,” by ideal home size.'})}
+ {const rows=byGroup('loc',r=>r.d.now==='Yes'?1:0);cards.push({h:`“Suburban” covers both: ${pct(rows[1].p)} of suburbanites say they live somewhere walkable`,b:bars(rows),n:'Share answering yes to “Would you say where you currently live is walkable?”'})}
+ {const g=rate(COMP,r=>r.d.grew==='Yes'?1:0),nw=rate(COMP,r=>r.d.now==='Yes'?1:0);const rows=SP.traj.vals.map(([v,l])=>({label:l,...rate(COMP,r=>r.d.traj===v?1:0)}));cards.push({h:`Most grew up somewhere they call not walkable; ${pct(nw.p)} now live somewhere walkable, up from ${pct(g.p)} in childhood`,b:bars(rows),n:'Share of complete respondents in each then → now path.'})}
+ {const rows=byGroup('now',T('traffic'));cards.push({h:`People who live somewhere walkable talk more about traffic danger (${pct(rows[0].p)} vs ${pct(rows[1].p)})`,b:bars(rows,1),n:'Share of written answers mentioning speeds, lanes, highways, crossings or protection from cars.'})}
+ {const rows=byGroup('stage',T('kids'));const ind=rate(TXT,T('kidindep'));cards.push({h:`Parents bring up children more often, but still only ${pct(rows[2].p)} do`,b:bars(rows,1),n:`Share of written answers mentioning kids, strollers or family. ${ind.k} answers in all describe children getting around on their own.`})}
+ {const names=['People of many different races living together','People of many different religions living together','Lots of young adults around','Lots of children around','No cars around','Plenty of free street parking','Higher price for street parking'];const rows=names.map(n=>({label:fLabel(fi(n)).replace('People of many different','Many'),...rate(COMP,F(fi(n)))}));cards.push({h:`Who lives there, and parking policy, are not what walkability means`,b:bars(rows),n:'Share checking each feature. Compare sidewalks at '+pct(rate(COMP,F(fi('Sidewalks'))).p)+'.'})}
+ {const rows=byGroup('age',F(fi('Dedicated or separated bike lanes')));cards.push({h:`Under-30s are the only group where most count bike lanes (${pct(rows[0].p)})`,b:bars(rows),n:'Share checking “Dedicated or separated bike lanes.” Only about a dozen under-30s saw this item.'})}
+ $('pcards').innerHTML=cards.map(c=>`<div class="card pc"><h3>${esc(c.h)}</h3>${c.b}<div class="note">${esc(c.n)}</div></div>`).join('');
+ bindTips($('pcards'));
+}
+
+
+async function start(){
+ const res=await fetch('data.json');D=await res.json();
+ REC=D.recs;FEAT=D.features;TH=Object.fromEntries(D.themes.map(t=>[t.k,t]));
+ REC.forEach(r=>{r.th=r.th||[];r.tok=r.tok||[];r.de=r.de||[];if(r.f){const f={};for(const[k,v]of Object.entries(r.f))f[+k]=v;r.f=f}});
+ TXT=REC.filter(validTxt);COMP=REC.filter(r=>r.c);
+ ['defSplit','cSplit','fSplit','dSplit'].forEach((id,i)=>fillSplit($(id),['loc','ideal','loc','all'][i]));
+ $('xFeat').innerHTML=FEAT.map((f,i)=>[f,i]).sort((a,b)=>fLabel(a[1]).localeCompare(fLabel(b[1]))).map(([f,i])=>`<option value="${i}"${f==='High local population density'?' selected':''}>${esc(fLabel(i))}</option>`).join('');
+ $('xTh').innerHTML=THEME_ORDER.map(t=>`<option value="${t}"${t==='kids'?' selected':''}>${esc(TH[t].label)}</option>`).join('');
+ const on=(ids,fn,ev='change')=>ids.forEach(id=>$(id).addEventListener(ev,fn));
+ on(['defSplit'],defs);on(['cSplit','cN','cHide'],clouds);on(['fSplit','fSort'],feats);on(['xFeat','xTh'],cross);on(['dSplit'],far);
+ $('xmF').addEventListener('click',()=>{xMode='f';cross()});$('xmT').addEventListener('click',()=>{xMode='t';cross()});
+ hero();defs();feats();far();patterns();
+ try{await document.fonts.ready}catch(e){}
+ clouds();cross();cloudObs.observe($('cloudGrid'));
+}
+start().catch(e=>{$('lede').textContent='Could not load the survey data.';console.error(e)});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
